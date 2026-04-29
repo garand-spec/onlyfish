@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script>
+  const url = 'https://nrqdjawnvmpkxxnqyxes.supabase.co';
+  const key = 'sb_publishable_Xe6QetMj6H2dZw2yAoEBpQ_gcbxLdGn';
+  const supabase = window.supabase.createClient(url, key);
+
+  const channel = supabase.channel('test-room', {
+    config: {
+      presence: { key: 'test-user' }
+    }
+  });
+
+  channel
+    .on('presence', { event: 'sync' }, () => {
+      console.log('Presence sync', channel.presenceState());
+    })
+    .subscribe(async (status) => {
+      console.log('Subscribe status:', status);
+      if (status === 'SUBSCRIBED') {
+        const res = await channel.track({ status: 'online' });
+        console.log('Track res:', res);
+      }
+    });
+</script>
+</body>
+</html>
